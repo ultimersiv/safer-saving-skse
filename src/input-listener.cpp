@@ -48,22 +48,21 @@ class InputListener : public RE::BSTEventSink<RE::InputEvent*>
 };
 } // namespace
 
-bool SaferSaving::IsQuicksavePress(const RE::InputEvent& a_event)
+bool SaferSaving::IsQuicksaveEvent(const RE::InputEvent& a_event)
 {
     if (a_event.GetEventType() != RE::INPUT_EVENT_TYPE::kButton)
     {
         return false;
     }
 
-    // press edge only, so holding the key does not spam
-    const auto* button = a_event.AsButtonEvent();
-    if (!button || !button->IsDown())
-    {
-        return false;
-    }
-
     const auto* userEvents = RE::UserEvents::GetSingleton();
     return userEvents && a_event.QUserEvent() == userEvents->quicksave;
+}
+
+bool SaferSaving::IsQuicksavePress(const RE::InputEvent& a_event)
+{
+    // press edge only, so holding the key does not spam; the type is checked first, so this is a button
+    return IsQuicksaveEvent(a_event) && a_event.AsButtonEvent()->IsDown();
 }
 
 void SaferSaving::RegisterInputListener()

@@ -4,6 +4,8 @@ namespace SaferSaving
 {
 bool IsMenuInBlockList(const RE::BSFixedString& a_menuName);
 
+bool ManualSavesDisabled();
+
 void BlockForMenu();
 
 void BeginSettle();

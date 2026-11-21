@@ -91,6 +91,8 @@ inline I32 autoSaveMinutes{"Autosave", "iIntervalMinutes", 15}; // zero turns it
 inline I32 autoSaveSafeSeconds{"Autosave", "iSafeSeconds", 1};  // zero saves at the first safe moment
 inline I32 autoSaveSlots{"Autosave", "iSlots", 5};
 
+// off by default; blocks the journal save and the quicksave key, never the timed autosave
+inline Bool disableManualSaves{"Saves", "bDisableManual", false};
 // zero keeps every manual save
 inline I32 maxManualSaves{"Saves", "iMaxManualSaves", 0};
 

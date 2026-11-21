@@ -8,6 +8,7 @@ namespace
 namespace Config = SaferSaving::Config;
 
 constexpr auto kDisableSaving = RE::PlayerCharacter::ByCharGenFlag::kDisableSaving;
+constexpr const char* kManualSavesDisabled{"Manual saves disabled."};
 
 std::atomic<std::chrono::steady_clock::time_point> g_settleUntil{};
 std::atomic<bool> g_ownsFlag{false};
@@ -143,8 +144,9 @@ const char* MatchBlockingMenu(Fn&& a_pred)
         return nullptr;
     }
 
-    // no journal or save/load menu here, or there would be no way to save on purpose
+    // the journal only once manual saves are turned off, or there would be no way to save on purpose
     const MenuCheck menus[]{
+        {&strings->journalMenu, &Config::disableManualSaves, kManualSavesDisabled},
         {&strings->barterMenu, &Config::itemMenus, "Trading."},
         {&strings->containerMenu, &Config::itemMenus, "Container open."},
         {&strings->favoritesMenu, &Config::itemMenus, "Favourites open."},
@@ -266,6 +268,11 @@ bool SaferSaving::IsMenuInBlockList(const RE::BSFixedString& a_menuName)
            nullptr;
 }
 
+bool SaferSaving::ManualSavesDisabled()
+{
+    return Config::enabled.GetValue() && Config::disableManualSaves.GetValue();
+}
+
 void SaferSaving::BlockForMenu()
 {
     if (!Config::enabled.GetValue())
@@ -366,7 +373,8 @@ void SaferSaving::NotifyBlockedSaveAttempt()
         return;
     }
 
-    const auto* reason = GetBlockReason(player);
+    // the hook refuses this one, not the flag, so GetBlockReason cannot report it
+    const auto* reason = ManualSavesDisabled() ? kManualSavesDisabled : GetBlockReason(player);
     if (!reason)
     {
         // vague on purpose: the flag cannot tell a mod from the engine, and other blockers are invisible
