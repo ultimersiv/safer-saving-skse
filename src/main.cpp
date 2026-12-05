@@ -27,6 +27,12 @@ struct QuickSaveCanProcess
 {
     static bool thunk(RE::MenuEventHandler* a_handler, RE::InputEvent* a_event)
     {
+        // both edges, as which one saves is unknown; not via the flag, which would stall the timed autosave
+        if (a_event && SaferSaving::ManualSavesDisabled() && SaferSaving::IsQuicksaveEvent(*a_event))
+        {
+            return false;
+        }
+
         // refresh before the original so it holds whether the flag is read here or in ProcessButton
         if (a_event && SaferSaving::IsQuicksavePress(*a_event))
         {

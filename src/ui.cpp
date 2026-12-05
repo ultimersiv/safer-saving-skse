@@ -136,6 +136,7 @@ Config::Entry* const kGeneralEntries[]{
     &Config::autoSaveMinutes,
     &Config::autoSaveSafeSeconds,
     &Config::autoSaveSlots,
+    &Config::disableManualSaves,
     &Config::maxManualSaves,
 };
 
@@ -345,6 +346,9 @@ void __stdcall RenderGeneral()
            "How many slots to rotate through. Lowering this leaves the extra files behind for you to delete.");
 
     ImGuiMCP::SeparatorText("Saves");
+    Toggle(Config::disableManualSaves, "Disable manual saves",
+           "Turns off the Save entry in the journal and the quicksave key. The timed autosave, the game's own "
+           "autosaves if you left them on, and saves made by scripts still happen.");
     Slider(Config::maxManualSaves, "Manual saves kept", 0, Config::kMaxManualSaves, "%d", "Keep all",
            "How many manual saves to keep per character. Each new manual save sends the oldest past this count to the "
            "Recycle Bin. Quicksaves, autosaves and other characters are left alone. "

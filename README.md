@@ -30,7 +30,7 @@ This mod tries to minimize the chances of that happening for longer running play
   crafting, lockpicking, level-up, training, sleep/wait, mist or a loading screen open
 
 The journal and the save/load menus are never blocked, so a deliberate manual save is always
-available when you are standing still.
+available when you are standing still, unless you turn manual saves off (see below).
 
 ## Why won't it save?
 
@@ -63,6 +63,13 @@ are the same four in the game's own Settings, Gameplay menu. They are put back e
 the journal, so changing them in-game will not stick while this is on. They live in
 `SkyrimPrefs.ini`, which the game writes out itself, so turning the setting off again may not
 restore them. Vanilla has all four on, if you need to put them back by hand.
+
+## No manual saves
+
+Set `[Saves] bDisableManual = true` to turn off saving by hand: the Save entry in the journal and
+the quicksave key. The quicksave key then shows "Cannot save: Manual saves disabled." The timed
+autosave, the game's own autosaves if you left them on, saves made by scripts and the console's
+`save` command still happen. It is off by default.
 
 ## Old saves
 
@@ -131,9 +138,9 @@ game's own autosave switches are left as they are, so turn them back on in Setti
 
 With [SKSE Menu Framework](https://www.nexusmods.com/skyrimspecialedition/mods/120352) installed, every setting
 is also in the Mod Control Panel under Safer Saving. The General page has the on/off switch for the whole mod, the
-notification, the post-load wait, autosaves and old saves; the Checks page has every check. Changes take effect at
-once, with no restart, and are saved to `SaferSaving_custom.ini` so they are still there next time. A setting put
-back to its default is taken out of that file again. Saving from the menu rewrites the whole file, which drops
+notification, the post-load wait, autosaves, manual saves and old saves; the Checks page has every check. Changes
+take effect at once, with no restart, and are saved to `SaferSaving_custom.ini` so they are still there next time. A
+setting put back to its default is taken out of that file again. Saving from the menu rewrites the whole file, which drops
 comments at its very end and any line it cannot read, so the file as it was before your first change each session
 is kept as `SaferSaving_custom.ini.bak`. Each page has a Reset to defaults button for its own settings.
 
