@@ -42,9 +42,9 @@ before the reason is added for you, and leaving it blank shows the reason on its
 
 ## Autosaves
 
-The default configuration disables all vanilla autosaves. In their place the mod takes its own save every
-15 minutes of play, and only when saving is safe by the checks above. Set
-`[Autosave] bDisableVanilla = false` to leave the game to its usual autosaves.
+The default configuration disables the game's own autosaves on pause, travel, waiting and resting.
+In their place the mod takes its own save every 15 minutes of play, and only when saving is safe by
+the checks above. Set `[Autosave] bDisableVanilla = false` to leave the game to its usual autosaves.
 
 Only time the game is actually running counts toward the interval — it does not tick while paused,
 in a menu that pauses the game, or on a loading screen. If the interval runs out while saving is
@@ -67,9 +67,9 @@ restore them. Vanilla has all four on, if you need to put them back by hand.
 ## No manual saves
 
 Set `[Saves] bDisableManual = true` to turn off saving by hand: the Save entry in the journal and
-the quicksave key. The quicksave key then shows "Cannot save: Manual saves disabled." The timed
-autosave, the game's own autosaves if you left them on, saves made by scripts and the console's
-`save` command still happen. It is off by default.
+the quicksave key. With `[Notification]` on, the quicksave key then shows "Cannot save: Manual
+saves disabled." The timed autosave, the game's own autosaves if you left them on, saves made by
+scripts and the console's `save` command still happen. It is off by default.
 
 ## Old saves
 

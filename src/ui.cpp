@@ -333,22 +333,23 @@ void __stdcall RenderGeneral()
 
     ImGuiMCP::SeparatorText("Autosave");
     Toggle(Config::disableVanillaAutosaves, "Disable vanilla autosaves",
-           "Turns off the game's own autosaves on pause, travel, waiting and resting, and the ones scripts ask for. "
-           "Unticking this does not turn them back on; do that in Settings, Gameplay.");
+           "Turns off the game's own autosaves on pause, travel, waiting and resting. Saves made by scripts still "
+           "happen. Unticking this does not turn them back on; do that in Settings, Gameplay.");
     Slider(Config::autoSaveMinutes, "Autosave interval", 0, Config::kMaxIntervalMinutes, "%d min", "Off",
            "Minutes of play between automatic saves. Paused time and loading screens do not count. A save that falls "
            "due while saving is blocked waits until saving has been safe for the time set below. Ctrl+click to type "
            "an exact value.");
     Slider(Config::autoSaveSafeSeconds, "Wait once safe", 0, Config::kMaxSafeSeconds, "%d s", "Off",
            "Seconds saving has to stay safe without a break before an autosave goes ahead, so it does not fire the "
-           "moment you stop moving. Pausing starts the wait over. Off saves at the first safe moment.");
+           "moment you stop moving. Pausing, or a menu that pauses the game, starts the wait over. Off saves at the "
+           "first safe moment.");
     Slider(Config::autoSaveSlots, "Autosave slots", Config::kMinSlots, Config::kMaxSlots, "%d", nullptr,
            "How many slots to rotate through. Lowering this leaves the extra files behind for you to delete.");
 
     ImGuiMCP::SeparatorText("Saves");
     Toggle(Config::disableManualSaves, "Disable manual saves",
            "Turns off the Save entry in the journal and the quicksave key. The timed autosave, the game's own "
-           "autosaves if you left them on, and saves made by scripts still happen.");
+           "autosaves if you left them on, saves made by scripts and the console's save command still happen.");
     Slider(Config::maxManualSaves, "Manual saves kept", 0, Config::kMaxManualSaves, "%d", "Keep all",
            "How many manual saves to keep per character. Each new manual save sends the oldest past this count to the "
            "Recycle Bin. Quicksaves, autosaves and other characters are left alone. "
