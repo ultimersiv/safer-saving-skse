@@ -2,8 +2,9 @@ set_xmakever("3.0.0")
 
 includes("lib/commonlibsse-ng")
 
-set_config("rex_ini", true)
-add_requires("doctest 2.5.3")
+set_config("commonlib_ini", true)
+-- the version commonlib-shared builds REX::INI with, so the tests parse the way the plugin does
+add_requires("simpleini v4.25", "doctest 2.5.3")
 
 set_project("SaferSaving")
 set_version("1.3.0")
@@ -27,6 +28,7 @@ target("SaferSaving")
     add_headerfiles("src/**.h")
     add_includedirs("src")
     add_includedirs("lib/skse-menu-framework")
+    add_packages("simpleini")
     add_syslinks("shell32")
     set_pcxxheader("src/pch.h")
 
