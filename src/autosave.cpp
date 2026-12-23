@@ -259,11 +259,18 @@ void Confirm(std::string_view a_name)
     g_pendingName.clear();
 }
 
-// whether the engine would take a save at all; it answers "You cannot save right now" otherwise
+// what the engine would refuse with "You cannot save right now", plus our own veto behind the pause menu
 bool CanDispatch(RE::PlayerCharacter* a_player)
 {
     // the guard verdict already materialised, and flags we do not own too
     if (a_player->GetPlayerRuntimeData().byCharGenFlag.any(kDisableSaving))
+    {
+        return false;
+    }
+
+    // the engine would allow this one, but a save taken while paused resumes the game
+    auto* ui = RE::UI::GetSingleton();
+    if (ui && ui->GameIsPaused())
     {
         return false;
     }
@@ -279,7 +286,13 @@ bool CanDispatch(RE::PlayerCharacter* a_player)
 
     // false skips the VR ESL probe
     const auto* data = RE::TESDataHandler::GetSingleton(false);
-    return !data || !data->GetGeometryRuntimeData().blockSave;
+    if (data && data->GetGeometryRuntimeData().blockSave)
+    {
+        return false;
+    }
+
+    // some mods keep the journal open without pausing; a map lookup, so after the field reads
+    return !ui || !ui->IsMenuOpen(RE::JournalMenu::MENU_NAME);
 }
 
 // from the task queue, a frame after Tick decided

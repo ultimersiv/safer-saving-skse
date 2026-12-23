@@ -337,12 +337,12 @@ void __stdcall RenderGeneral()
            "happen. Unticking this does not turn them back on; do that in Settings, Gameplay.");
     Slider(Config::autoSaveMinutes, "Autosave interval", 0, Config::kMaxIntervalMinutes, "%d min", "Off",
            "Minutes of play between automatic saves. Paused time and loading screens do not count. A save that falls "
-           "due while saving is blocked waits until saving has been safe for the time set below. Ctrl+click to type "
-           "an exact value.");
+           "due while saving is blocked waits until saving has been safe for the time set below, and while the game "
+           "is paused or the journal is open. Ctrl+click to type an exact value.");
     Slider(Config::autoSaveSafeSeconds, "Wait once safe", 0, Config::kMaxSafeSeconds, "%d s", "Off",
            "Seconds saving has to stay safe without a break before an autosave goes ahead, so it does not fire the "
-           "moment you stop moving. Pausing, or a menu that pauses the game, starts the wait over. Off saves at the "
-           "first safe moment.");
+           "moment you stop moving. Pausing, a menu that pauses the game, or opening the journal starts the wait "
+           "over. Off saves at the first safe moment.");
     Slider(Config::autoSaveSlots, "Autosave slots", Config::kMinSlots, Config::kMaxSlots, "%d", nullptr,
            "How many slots to rotate through. Lowering this leaves the extra files behind for you to delete.");
 
