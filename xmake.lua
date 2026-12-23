@@ -3,7 +3,7 @@ set_xmakever("3.0.0")
 includes("lib/commonlibsse-ng")
 
 set_config("commonlib_ini", true)
--- the version commonlib-shared builds REX::INI with, so the tests parse the way the plugin does
+-- ini-overrides.cpp uses SimpleIni directly; keep equal to the simpleini commonlib-shared gets in lib/commonlibsse-ng/xmake.lua
 add_requires("simpleini v4.25", "doctest 2.5.3")
 
 set_project("SaferSaving")
