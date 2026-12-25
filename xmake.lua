@@ -7,7 +7,7 @@ set_config("commonlib_ini", true)
 add_requires("simpleini v4.25", "doctest 2.5.3")
 
 set_project("SaferSaving")
-set_version("1.3.0")
+set_version("1.3.2")
 set_license("GPL-3.0-only")
 
 set_languages("c++23")
