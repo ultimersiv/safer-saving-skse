@@ -14,7 +14,7 @@ bool g_backedUp{false};
 
 void SaferSaving::Config::Load()
 {
-    auto* store = REX::INI::SettingStore::GetSingleton();
+    auto* store = REX::FIniSettingStore::GetSingleton();
     store->Init(kBaseFile, kUserFile);
     store->Load();
 }

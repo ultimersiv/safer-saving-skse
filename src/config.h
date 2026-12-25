@@ -24,11 +24,11 @@ class Entry
 
 // REX keeps section and key private, so they are kept again here
 template <class T>
-class Setting : public REX::INI::Setting<T>, public Entry
+class Setting : public REX::TIniSetting<T>, public Entry
 {
   public:
     Setting(const char* a_section, const char* a_key, T a_default)
-        : REX::INI::Setting<T>(a_section, a_key, a_default),
+        : REX::TIniSetting<T>(a_section, a_key, a_default),
           Entry(a_section, a_key)
     {
     }
