@@ -33,7 +33,7 @@ target("SaferSaving")
     set_pcxxheader("src/pch.h")
 
     add_installfiles("release/SaferSaving.ini", {prefixdir = "SKSE/Plugins"})
-    add_installfiles("LICENSE")
+    add_installfiles("LICENSE", {prefixdir = "SKSE/Plugins", filename = "SaferSaving_LICENSE.txt"})
 
 target("tests")
     set_kind("binary")
