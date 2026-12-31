@@ -26,6 +26,8 @@ constexpr const char* kUnknownLocation{"Skyrim"};
 constexpr std::uint32_t kMaxStepMS{250};
 // play time before a save the engine refused is tried again; below the shortest interval
 constexpr std::uint32_t kRetryMS{30 * 1000};
+// kSaveGame comes before a write of about half a second; the rest is slack for a slow disk
+constexpr std::uint32_t kWriteMS{10 * 1000};
 constexpr std::int32_t kMinMinutes{1};
 // six digits in the file name
 constexpr std::int64_t kMaxPlayMinutes{999999};
@@ -53,6 +55,11 @@ bool g_slotSeeded{false};
 // asked of the engine but not yet confirmed by kSaveGame; empty when nothing is pending
 std::string g_pendingName;
 std::uint32_t g_pendingSlot{0};
+
+// confirmed but maybe still being written; its slot is pruned kWriteMS after g_confirmedAtMS
+std::string g_confirmedName;
+std::uint32_t g_confirmedSlot{0};
+std::uint32_t g_confirmedAtMS{0};
 
 std::string HexOf(std::string_view a_text)
 {
@@ -213,18 +220,43 @@ void PruneSlot(std::uint32_t a_slot, std::string_view a_keep, const RE::BGSSaveL
 
     const auto ownId = SaveFiles::OwnId(a_manager);
 
+    std::vector<std::filesystem::path> old;
+    std::uintmax_t keptSize = 0;
+
     SaveFiles::ForEachEntry(directory,
                             [&](const std::filesystem::directory_entry& a_item)
                             {
                                 // the ess, the co-save and any bak all carry the same name
                                 const auto name = SaveFiles::AsciiName(a_item.path().filename());
-                                if (name && SlotOf(*name, ownId) == a_slot &&
-                                    name->substr(0, name->find('.')) != a_keep)
+                                if (!name || SlotOf(*name, ownId) != a_slot)
+                                {
+                                    return;
+                                }
+
+                                if (name->substr(0, name->find('.')) != a_keep)
+                                {
+                                    old.push_back(a_item.path());
+                                }
+                                else if (a_item.path().extension() == ".ess")
                                 {
                                     std::error_code ec;
-                                    std::filesystem::remove(a_item.path(), ec);
+                                    const auto size = a_item.file_size(ec);
+                                    keptSize        = ec ? 0 : size;
                                 }
                             });
+
+    // a write that failed must not take the slot's old save with it
+    if (keptSize == 0)
+    {
+        logs::warn("{}.ess is missing or empty; slot {} keeps its old save", a_keep, a_slot);
+        return;
+    }
+
+    for (const auto& path : old)
+    {
+        std::error_code ec;
+        std::filesystem::remove(path, ec);
+    }
 }
 
 // the save kSaveGame names, without any folder or extension
@@ -243,7 +275,7 @@ std::string_view StemOf(std::string_view a_name)
     return a_name;
 }
 
-// from the task queue after kSaveGame; only a save that landed may clear its slot
+// from the task queue after kSaveGame, which can be before the file is complete
 void Confirm(std::string_view a_name)
 {
     if (g_pendingName.empty() || a_name != g_pendingName)
@@ -251,12 +283,10 @@ void Confirm(std::string_view a_name)
         return;
     }
 
-    g_slot = g_pendingSlot;
-    if (const auto* manager = RE::BGSSaveLoadManager::GetSingleton())
-    {
-        PruneSlot(g_pendingSlot, g_pendingName, *manager);
-    }
-    g_pendingName.clear();
+    g_slot          = g_pendingSlot;
+    g_confirmedSlot = g_pendingSlot;
+    g_confirmedAtMS = RE::GetDurationOfApplicationRunTime();
+    g_confirmedName = std::exchange(g_pendingName, {});
 }
 
 // what the engine would refuse with "You cannot save right now", plus our own veto behind the pause menu
@@ -324,7 +354,7 @@ void Write(std::uint32_t a_generation)
     const auto slot = NextSlot(*manager);
     const auto name = SlotName(slot, *manager, *player);
 
-    // the slot's old file goes once kSaveGame confirms this one
+    // the slot's old file goes once kSaveGame names this one and the write has had time
     g_pendingName = name;
     g_pendingSlot = slot;
 
@@ -371,6 +401,7 @@ void SaferSaving::AutoSave::OnGameLoaded()
     g_due        = false;
     g_slotSeeded = false;
     g_pendingName.clear();
+    g_confirmedName.clear();
 }
 
 void SaferSaving::AutoSave::OnSaved(std::string_view a_name)
@@ -406,6 +437,15 @@ void SaferSaving::AutoSave::Tick()
     const auto step = (std::min)(gap, kMaxStepMS);
     g_lastTickMS    = now;
     g_elapsedMS += step;
+
+    if (!g_confirmedName.empty() && now - g_confirmedAtMS >= kWriteMS)
+    {
+        if (const auto* manager = RE::BGSSaveLoadManager::GetSingleton())
+        {
+            PruneSlot(g_confirmedSlot, g_confirmedName, *manager);
+        }
+        g_confirmedName.clear();
+    }
 
     if (g_elapsedMS >= g_intervalMS)
     {
