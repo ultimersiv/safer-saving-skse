@@ -2,11 +2,12 @@ set_xmakever("3.0.0")
 
 includes("lib/commonlibsse-ng")
 
-set_config("rex_ini", true)
-add_requires("doctest 2.5.3")
+set_config("commonlib_ini", true)
+-- ini-overrides.cpp uses SimpleIni directly; keep equal to the simpleini commonlib-shared gets in lib/commonlibsse-ng/xmake.lua
+add_requires("simpleini v4.25", "doctest 2.5.3")
 
 set_project("SaferSaving")
-set_version("1.3.0")
+set_version("1.3.2")
 set_license("GPL-3.0-only")
 
 set_languages("c++23")
@@ -27,11 +28,12 @@ target("SaferSaving")
     add_headerfiles("src/**.h")
     add_includedirs("src")
     add_includedirs("lib/skse-menu-framework")
+    add_packages("simpleini")
     add_syslinks("shell32")
     set_pcxxheader("src/pch.h")
 
     add_installfiles("release/SaferSaving.ini", {prefixdir = "SKSE/Plugins"})
-    add_installfiles("LICENSE")
+    add_installfiles("LICENSE", {prefixdir = "SKSE/Plugins", filename = "SaferSaving_LICENSE.txt"})
 
 target("tests")
     set_kind("binary")

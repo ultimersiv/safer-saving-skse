@@ -4,7 +4,6 @@
 
 #include <SKSE/SKSE.h>
 
-#include <REX/REX/INI.h>
 #include <algorithm>
 #include <array>
 #include <atomic>
