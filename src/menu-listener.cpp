@@ -7,6 +7,28 @@
 
 namespace
 {
+// the journal reads the flag for its save entries when built, before its open event fires
+struct JournalCreate
+{
+    static RE::IMenu* thunk()
+    {
+        // the journal is not on the stack yet, so the block list cannot match it
+        if (SaferSaving::ManualSavesDisabled())
+        {
+            SaferSaving::BlockForMenu();
+        }
+        else
+        {
+            // the sweep can be a quarter second stale
+            SaferSaving::Reevaluate();
+        }
+
+        return func();
+    }
+
+    static inline RE::UI::Create_t* func{nullptr};
+};
+
 bool IsLoadingMenu(const RE::BSFixedString& a_menuName)
 {
     const auto* strings = RE::InterfaceStrings::GetSingleton();
@@ -91,4 +113,16 @@ void SaferSaving::RegisterMenuListener()
     }
     ui->AddEventSink<RE::MenuOpenCloseEvent>(MenuListener::GetSingleton());
     logs::info("menu listener registered");
+
+    const auto* strings = RE::InterfaceStrings::GetSingleton();
+    auto entry          = strings ? ui->menuMap.find(strings->journalMenu) : ui->menuMap.end();
+    if (entry == ui->menuMap.end() || !entry->second.create)
+    {
+        logs::warn("no journal menu creator; the journal can still save with manual saves disabled");
+        return;
+    }
+
+    JournalCreate::func  = entry->second.create;
+    entry->second.create = JournalCreate::thunk;
+    logs::info("journal menu creator wrapped");
 }
